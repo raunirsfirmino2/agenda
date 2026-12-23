@@ -4,7 +4,7 @@
    Formato:
    {
      versao: 1,
-     config: { letra: "patrick" },
+     config: { },
      paginas: {
        "2026-12-22": { linhas: [ { id, texto, tipo, criadaEm } ] }
      }
@@ -18,7 +18,7 @@ const CHAVE_DADOS = "bujo-dados";
 const VERSAO_ATUAL = 1;
 
 function dadosVazios() {
-  return { versao: VERSAO_ATUAL, config: { letra: "patrick" }, paginas: {} };
+  return { versao: VERSAO_ATUAL, config: {}, paginas: {} };
 }
 
 function carregarDados() {
@@ -39,7 +39,6 @@ function migrarDados(d) {
   if (!d || typeof d !== "object") return dadosVazios();
   if (!d.versao) d.versao = 1;
   if (!d.config) d.config = {};
-  if (!d.config.letra) d.config.letra = "patrick";
   if (!d.paginas) d.paginas = {};
 
   // Garante que toda linha tenha os campos básicos

@@ -60,7 +60,6 @@ const dica = $("dica");
 const btnAnterior = $("btn-anterior");
 const btnProxima = $("btn-proxima");
 const btnHoje = $("btn-hoje");
-const btnLetra = $("btn-letra");
 
 // ---------- Páginas ----------
 function linhasDe(data) {
@@ -334,20 +333,6 @@ btnAnterior.addEventListener("click", () => irPara(vizinhas().anterior));
 btnProxima.addEventListener("click", () => irPara(vizinhas().proxima));
 btnHoje.addEventListener("click", () => irPara(HOJE));
 
-// ---------- Escolha da letra (temporário, só para decidir) ----------
-const NOMES_LETRAS = { patrick: "Letra 1: Patrick Hand", kalam: "Letra 2: Kalam" };
-
-function aplicarLetra() {
-  document.body.dataset.letra = dados.config.letra;
-}
-
-btnLetra.addEventListener("click", () => {
-  dados.config.letra = dados.config.letra === "patrick" ? "kalam" : "patrick";
-  salvarDados(dados);
-  aplicarLetra();
-  avisar(NOMES_LETRAS[dados.config.letra]);
-});
-
 // ---------- Mensagem rápida ----------
 let temporizadorAviso;
 function avisar(mensagem) {
@@ -375,5 +360,4 @@ if (MODO_TESTE) {
   selo.hidden = false;
   selo.textContent = "teste: hoje = " + dataCurta(HOJE);
 }
-aplicarLetra();
 desenhar();

@@ -19,7 +19,7 @@ explique tudo em português simples, sem jargão.
 - Revisão de tarefas esquecidas: na 1ª abertura de cada dia; "deixar" pergunta de novo amanhã;
   botão "revisar depois".
 - Prazo só aparece na própria linha. Importar backup substitui tudo, com confirmação.
-- Visual: papel creme, pautas suaves, tinta azul, letra manuscrita legível, poucos botões.
+- Visual: papel creme, pautas suaves, tinta azul, letra manuscrita Patrick Hand, poucos botões.
 - Publicação: GitHub Pages (repositório público). Instalação: Chrome → ⋮ → Instalar app.
 - Teste de data: `?hoje=AAAA-MM-DD` na URL faz o app fingir que hoje é outra data.
 - Rodar no computador: `powershell -ExecutionPolicy Bypass -File servidor.ps1` → http://localhost:8080
@@ -44,7 +44,7 @@ explique tudo em português simples, sem jargão.
   liberados com "!". Arquivo novo do app precisa ser liberado lá.
 
 ## Etapa atual
-1A pronta e testada no navegador interno; aguardando teste do usuário no computador e
-aprovação da lista de arquivos para publicar. Ainda falta: publicar e testar no celular.
-Duas letras para escolher (botão "Aa"): Patrick Hand e Kalam.
-Repositório git iniciado (branch main), sem nenhum commit ainda.
+1A publicada em https://raunirsfirmino2.github.io/agenda/ (repositório
+github.com/raunirsfirmino2/agenda, branch main, Pages na raiz). Aguardando o teste do
+usuário no celular. Letra escolhida: Patrick Hand (botão "Aa" de teste removido).
+Autor dos commits: raunirsfirmino2 com e-mail noreply do GitHub (não usar o e-mail pessoal).

@@ -9,11 +9,9 @@
   --tinta-suave: rgba(29, 63, 143, 0.45);
   --linha: 2.4rem;         /* altura de cada linha da pauta */
   --margem: 1rem;          /* espaço nas laterais */
+  --letra: "Patrick Hand", cursive; /* letra manuscrita escolhida */
+  --tamanho: 1.45rem;      /* tamanho da letra */
 }
-
-/* Letra 1 e letra 2 (o botão "Aa" troca entre elas) */
-body[data-letra="patrick"] { --letra: "Patrick Hand", cursive; --tamanho: 1.45rem; --peso-titulo: 400; }
-body[data-letra="kalam"]   { --letra: "Kalam", cursive;        --tamanho: 1.3rem;  --peso-titulo: 700; }
 
 * { box-sizing: border-box; }
 
@@ -103,7 +101,7 @@ body {
   padding: 0 var(--margem);
 }
 .dia-semana { height: var(--linha); font-size: 0.85em; color: var(--tinta-suave); padding-top: 0.3rem; }
-.data-extenso { height: var(--linha); font-size: 1.25em; font-weight: var(--peso-titulo); line-height: calc(var(--linha) * 0.9); }
+.data-extenso { height: var(--linha); font-size: 1.25em; line-height: calc(var(--linha) * 0.9); }
 
 /* ---------- Linhas escritas ---------- */
 .linhas { list-style: none; margin: 0; padding: 0; }
