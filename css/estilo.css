@@ -115,7 +115,8 @@ body {
 
 /* Símbolo da linha (por enquanto só "tarefa": quadrado vazio) */
 .simbolo {
-  flex: 0 0 1.8rem;
+  flex: 0 0 2rem;
+  cursor: pointer;
   height: var(--linha);
   display: flex;
   align-items: center;
@@ -160,7 +161,130 @@ body {
   min-height: calc(var(--linha) * 6);
   cursor: text;
 }
-.dica { color: var(--tinta-suave); font-size: 0.85em; padding-left: 1.8rem; }
+.dica { color: var(--tinta-suave); font-size: 0.85em; padding-left: 2rem; }
+
+/* Título: sem símbolo de tarefa, letra um pouco maior e sublinhada */
+.simbolo.titulo::before { content: "≡"; color: var(--tinta-suave); font-size: 0.85em; }
+.linha.tipo-titulo .texto,
+.linha.tipo-titulo .editor {
+  font-size: 1.15em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+/* Linha que acabou de subir/descer pisca de leve */
+.linha { transition: background-color 0.6s; }
+.linha.destaque { background-color: rgba(253, 230, 138, 0.55); transition: none; }
+
+/* ---------- Gavetas (menu e índice) que sobem da parte de baixo ---------- */
+dialog {
+  border: 0;
+  padding: 0;
+  color: var(--tinta);
+  background: var(--papel);
+  font-family: system-ui, sans-serif;
+}
+dialog::backdrop { background: rgba(20, 30, 60, 0.35); }
+
+.gaveta {
+  width: 100%;
+  max-width: 36rem;
+  margin: auto auto 0;        /* encosta na parte de baixo da tela */
+  max-height: 85dvh;
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+}
+.gaveta-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem var(--margem) max(1.2rem, env(safe-area-inset-bottom));
+}
+
+.caixa {
+  width: min(22rem, calc(100% - 2rem));
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.confirmacao-texto { margin: 0 0 0.3rem; font-size: 1.1rem; font-weight: 600; }
+
+.previa {
+  font-family: var(--letra);
+  font-size: 1.2rem;
+  color: var(--tinta-suave);
+  margin: 0 0 0.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opcao {
+  flex: 1;
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--tinta);
+  background: rgba(29, 63, 143, 0.06);
+  border: 0;
+  border-radius: 0.7rem;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+.opcao:active { background: rgba(29, 63, 143, 0.15); }
+.opcao:disabled { opacity: 0.35; cursor: default; }
+.opcao.perigo { color: #b42318; }
+.opcoes-lado { display: flex; gap: 0.5rem; }
+
+/* ---------- Índice ---------- */
+.indice-topo { display: flex; align-items: center; justify-content: space-between; font-size: 1.15rem; }
+.ir-para-data { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.95rem; }
+.ir-para-data input {
+  flex: 2;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--tinta);
+  background: transparent;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 0.7rem;
+  padding: 0.6rem;
+}
+.ir-para-data .opcao { text-align: center; }
+
+.indice-lista {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--pauta);
+}
+.indice-lista button {
+  width: 100%;
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+  font: inherit;
+  color: var(--tinta);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--pauta);
+  padding: 0.75rem 0.2rem;
+  text-align: left;
+  cursor: pointer;
+}
+.indice-lista .quando { flex: 0 0 8.5rem; font-weight: 600; }
+.indice-lista .resumo {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--letra);
+  font-size: 1.15rem;
+  color: var(--tinta-suave);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.indice-lista .atual { background: rgba(29, 63, 143, 0.06); }
+.marca-hoje { font-size: 0.75rem; font-weight: 400; color: var(--tinta-suave); }
 
 /* ---------- Mensagem rápida ---------- */
 .aviso {

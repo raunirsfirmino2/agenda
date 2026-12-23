@@ -18,6 +18,7 @@
 
   <!-- Barra de cima: poucos botões -->
   <header class="barra">
+    <button id="btn-indice" class="botao">Índice</button>
     <span id="selo-teste" class="selo" hidden></span>
     <span class="espaco"></span>
     <button id="btn-anterior" class="botao discreto" hidden></button>
@@ -38,6 +39,49 @@
       </div>
     </article>
   </main>
+
+  <!-- Menu da linha: abre ao tocar no símbolo -->
+  <dialog id="menu-linha" class="gaveta">
+    <div class="gaveta-conteudo">
+      <div id="menu-previa" class="previa"></div>
+      <button id="menu-titulo" class="opcao"></button>
+      <div class="opcoes-lado">
+        <button id="menu-subir" class="opcao">↑ Subir</button>
+        <button id="menu-descer" class="opcao">↓ Descer</button>
+      </div>
+      <button id="menu-excluir" class="opcao perigo">Excluir linha</button>
+    </div>
+  </dialog>
+
+  <!-- Pergunta de confirmação (ex.: antes de excluir) -->
+  <dialog id="confirmacao" class="caixa">
+    <form method="dialog">
+      <p id="confirmacao-texto" class="confirmacao-texto"></p>
+      <p id="confirmacao-detalhe" class="previa"></p>
+      <div class="opcoes-lado">
+        <button value="nao" class="opcao">Cancelar</button>
+        <button value="sim" class="opcao perigo">Excluir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Índice: lista das páginas escritas e abrir outra data -->
+  <dialog id="indice" class="gaveta">
+    <div class="gaveta-conteudo">
+      <div class="indice-topo">
+        <strong>Índice</strong>
+        <button id="indice-fechar" class="botao discreto">Fechar</button>
+      </div>
+      <div class="ir-para-data">
+        <label for="indice-data">Abrir a página de uma data:</label>
+        <div class="opcoes-lado">
+          <input id="indice-data" type="date">
+          <button id="indice-abrir" class="opcao">Abrir</button>
+        </div>
+      </div>
+      <ol id="indice-lista" class="indice-lista"></ol>
+    </div>
+  </dialog>
 
   <!-- Mensagem rápida que aparece e some -->
   <div id="aviso" class="aviso" role="status"></div>

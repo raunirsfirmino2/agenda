@@ -44,7 +44,11 @@ explique tudo em português simples, sem jargão.
   liberados com "!". Arquivo novo do app precisa ser liberado lá.
 
 ## Etapa atual
-1A publicada em https://raunirsfirmino2.github.io/agenda/ (repositório
-github.com/raunirsfirmino2/agenda, branch main, Pages na raiz). Aguardando o teste do
-usuário no celular. Letra escolhida: Patrick Hand (botão "Aa" de teste removido).
+1A aprovada pelo usuário. 1B publicada, aguardando o teste do usuário.
+App: https://raunirsfirmino2.github.io/agenda/ (repositório github.com/raunirsfirmino2/agenda,
+branch main, Pages na raiz). Letra: Patrick Hand.
+1B: botão "Índice" (lista das páginas + abrir qualquer data); tocar no símbolo abre o menu da
+linha (virar título/tarefa, subir, descer, excluir com confirmação). Título = tipo "titulo".
+Uma data aberta pelo índice aparece mesmo vazia enquanto está aberta; página sem linhas é apagada.
+Na etapa 2, os símbolos entram nesse mesmo menu (#menu-linha).
 Autor dos commits: raunirsfirmino2 com e-mail noreply do GitHub (não usar o e-mail pessoal).

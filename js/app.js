@@ -38,9 +38,19 @@ function dataCurta(t) {
     .replace(".", "");
 }
 
+function dataDoIndice(t) {
+  // "Ter · 22 dez 2026"
+  const semana = maiuscula(paraData(t).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""));
+  return `${semana} · ${dataCurta(t)} ${t.slice(0, 4)}`;
+}
+
+function dataValida(t) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(t || "") && !isNaN(paraData(t)) && paraTexto(paraData(t)) === t;
+}
+
 // Modo de teste: abrir com ?hoje=2027-01-01 faz o app fingir que hoje é essa data.
 const DATA_DE_TESTE = new URLSearchParams(location.search).get("hoje");
-const MODO_TESTE = /^\d{4}-\d{2}-\d{2}$/.test(DATA_DE_TESTE || "") && !isNaN(paraData(DATA_DE_TESTE));
+const MODO_TESTE = dataValida(DATA_DE_TESTE);
 
 function descobrirHoje() {
   return MODO_TESTE ? DATA_DE_TESTE : paraTexto(new Date());
@@ -71,10 +81,22 @@ function garantirPagina(data) {
   return dados.paginas[data];
 }
 
-// Todas as páginas, em ordem de data: dias com algo escrito + hoje.
+function acharLinha(id) {
+  const linhas = linhasDe(dataAtual);
+  const i = linhas.findIndex((l) => l.id === id);
+  return { linhas, i, linha: linhas[i] };
+}
+
+// Datas com algo escrito, em ordem.
+function paginasEscritas() {
+  return Object.keys(dados.paginas).filter((d) => linhasDe(d).length > 0).sort();
+}
+
+// Páginas por onde se pode deslizar: as escritas + hoje + a que está aberta
+// (uma data escolhida no índice aparece mesmo vazia, até você sair dela).
 function listaDePaginas() {
-  const datas = Object.keys(dados.paginas).filter((d) => linhasDe(d).length > 0);
-  if (!datas.includes(HOJE)) datas.push(HOJE);
+  const datas = paginasEscritas();
+  for (const d of [HOJE, dataAtual]) if (!datas.includes(d)) datas.push(d);
   return datas.sort();
 }
 
@@ -102,24 +124,37 @@ function atualizarBarra() {
   btnHoje.hidden = dataAtual === HOJE;
 }
 
-function criarSimbolo(tipo) {
-  const s = document.createElement("span");
-  s.className = "simbolo " + tipo;
-  s.setAttribute("aria-hidden", "true");
-  return s;
-}
-
 function criarItem(linha) {
   const li = document.createElement("li");
-  li.className = "linha";
+  li.append(document.createElement("span"));
+  atualizarItem(li, linha);
+  return li;
+}
+
+// Deixa o item da lista igual à linha salva (texto, tipo).
+function atualizarItem(li, linha) {
+  li.className = "linha tipo-" + linha.tipo;
   li.dataset.id = linha.id;
+  const simbolo = li.querySelector("span");
+  simbolo.className = "simbolo " + linha.tipo;
+  simbolo.setAttribute("role", "button");
+  simbolo.setAttribute("aria-label", "Menu da linha");
   const texto = document.createElement("div");
   texto.className = "texto";
   texto.textContent = linha.texto;
-  li.append(criarSimbolo(linha.tipo), texto);
-  li.addEventListener("click", () => editarLinha(linha.id));
-  return li;
+  const antigo = li.querySelector(".texto, .editor");
+  if (antigo) antigo.replaceWith(texto);
+  else li.append(texto);
 }
+
+// Um só "ouvinte" para a lista toda:
+// tocar no símbolo abre o menu; tocar no texto começa a editar.
+listaEl.addEventListener("click", (e) => {
+  const li = e.target.closest(".linha");
+  if (!li || !li.dataset.id) return;
+  if (e.target.closest(".simbolo")) abrirMenu(li.dataset.id);
+  else editarLinha(li.dataset.id);
+});
 
 // ---------- Escrever ----------
 
@@ -175,14 +210,14 @@ function ajustarAltura(caixa) {
 function editarLinha(id) {
   const li = listaEl.querySelector(`[data-id="${id}"]`);
   const data = dataAtual;
-  const linha = linhasDe(data).find((l) => l.id === id);
+  const { linha } = acharLinha(id);
   if (!li || !linha || li.querySelector("textarea")) return;
 
   abrirEditor(li, linha.texto, (texto, resto) => {
-    // Se apagou tudo, mantém o texto antigo (excluir linha chega na etapa 1B).
+    // Se apagou tudo, mantém o texto antigo (para excluir, use o menu do símbolo).
     if (texto) linha.texto = texto;
     salvarDados(dados);
-    li.replaceWith(criarItem(linha));
+    atualizarItem(li, linha);
     if (resto !== null && data === dataAtual) novaLinha(linha.id, resto);
   });
 }
@@ -191,8 +226,10 @@ function editarLinha(id) {
 function novaLinha(depoisDe, textoInicial = "") {
   const data = dataAtual;
   const li = document.createElement("li");
-  li.className = "linha";
-  li.append(criarSimbolo("tarefa"));
+  li.className = "linha tipo-tarefa";
+  const simbolo = document.createElement("span");
+  simbolo.className = "simbolo tarefa";
+  li.append(simbolo);
 
   const anterior = depoisDe && listaEl.querySelector(`[data-id="${depoisDe}"]`);
   if (anterior) anterior.after(li);
@@ -212,7 +249,7 @@ function novaLinha(depoisDe, textoInicial = "") {
     const i = depoisDe ? linhas.findIndex((l) => l.id === depoisDe) : -1;
     linhas.splice(i >= 0 ? i + 1 : linhas.length, 0, linha);
     salvarDados(dados);
-    li.replaceWith(criarItem(linha));
+    atualizarItem(li, linha);
     atualizarBarra();
     if (resto !== null && data === dataAtual) novaLinha(linha.id, resto);
   });
@@ -220,6 +257,138 @@ function novaLinha(depoisDe, textoInicial = "") {
 
 // Tocar na área das linhas vazias começa uma linha nova no fim.
 vazias.addEventListener("click", () => novaLinha(null));
+
+// ---------- Menu da linha ----------
+const menu = $("menu-linha");
+let idDoMenu = null;
+
+function abrirMenu(id) {
+  idDoMenu = id;
+  preencherMenu();
+  menu.showModal();
+}
+
+function preencherMenu() {
+  const { linhas, i, linha } = acharLinha(idDoMenu);
+  if (!linha) { menu.close(); return; }
+  $("menu-previa").textContent = linha.texto;
+  $("menu-titulo").textContent = linha.tipo === "titulo" ? "☐  Virar tarefa" : "≡  Virar título";
+  $("menu-subir").disabled = i === 0;
+  $("menu-descer").disabled = i === linhas.length - 1;
+}
+
+$("menu-titulo").addEventListener("click", () => {
+  const { linha } = acharLinha(idDoMenu);
+  linha.tipo = linha.tipo === "titulo" ? "tarefa" : "titulo";
+  salvarDados(dados);
+  desenhar();
+  menu.close();
+});
+
+function mover(passo) {
+  const { linhas, i } = acharLinha(idDoMenu);
+  const j = i + passo;
+  if (i < 0 || j < 0 || j >= linhas.length) return;
+  [linhas[i], linhas[j]] = [linhas[j], linhas[i]]; // troca as duas de lugar
+  salvarDados(dados);
+  desenhar();
+  preencherMenu();
+  // Mostra onde a linha foi parar (o menu continua aberto para mover de novo)
+  const li = listaEl.querySelector(`[data-id="${idDoMenu}"]`);
+  li.classList.add("destaque");
+  li.scrollIntoView({ block: "nearest" });
+  requestAnimationFrame(() => requestAnimationFrame(() => li.classList.remove("destaque")));
+}
+
+$("menu-subir").addEventListener("click", () => mover(-1));
+$("menu-descer").addEventListener("click", () => mover(+1));
+
+$("menu-excluir").addEventListener("click", async () => {
+  const id = idDoMenu;
+  const { linha } = acharLinha(id);
+  menu.close();
+  const ok = await confirmar("Excluir esta linha?", linha.texto);
+  if (!ok) return;
+  const { linhas, i } = acharLinha(id);
+  if (i < 0) return;
+  linhas.splice(i, 1);
+  if (linhas.length === 0) delete dados.paginas[dataAtual]; // página vazia deixa de existir
+  salvarDados(dados);
+  desenhar();
+  avisar("Linha excluída");
+});
+
+// Tocar fora da gaveta fecha a gaveta.
+for (const gaveta of document.querySelectorAll(".gaveta")) {
+  gaveta.addEventListener("click", (e) => {
+    if (e.target === gaveta) gaveta.close();
+  });
+}
+
+// ---------- Confirmação ----------
+// Mostra a pergunta e responde "true" se a pessoa tocar em "Excluir".
+function confirmar(texto, detalhe) {
+  const caixa = $("confirmacao");
+  $("confirmacao-texto").textContent = texto;
+  $("confirmacao-detalhe").textContent = detalhe || "";
+  caixa.returnValue = "nao";
+  caixa.showModal();
+  return new Promise((responder) => {
+    caixa.addEventListener("close", () => responder(caixa.returnValue === "sim"), { once: true });
+  });
+}
+
+// ---------- Índice ----------
+const indice = $("indice");
+
+function abrirIndice() {
+  const lista = $("indice-lista");
+  const datas = paginasEscritas();
+  if (!datas.includes(HOJE)) { datas.push(HOJE); datas.sort(); }
+
+  lista.replaceChildren(...datas.map((data) => {
+    const linhas = linhasDe(data);
+    const item = document.createElement("li");
+    const botao = document.createElement("button");
+    if (data === dataAtual) botao.classList.add("atual");
+
+    const quando = document.createElement("span");
+    quando.className = "quando";
+    quando.textContent = dataDoIndice(data);
+    if (data === HOJE) {
+      const marca = document.createElement("div");
+      marca.className = "marca-hoje";
+      marca.textContent = "hoje";
+      quando.append(marca);
+    }
+
+    const resumo = document.createElement("span");
+    resumo.className = "resumo";
+    resumo.textContent = linhas.length
+      ? `${linhas[0].texto}${linhas.length > 1 ? `  (+${linhas.length - 1})` : ""}`
+      : "em branco";
+
+    botao.append(quando, resumo);
+    botao.addEventListener("click", () => { indice.close(); irPara(data); });
+    item.append(botao);
+    return item;
+  }));
+
+  $("indice-data").value = dataAtual;
+  indice.showModal();
+  // Começa mostrando a página aberta
+  const atual = lista.querySelector(".atual");
+  if (atual) atual.scrollIntoView({ block: "center" });
+}
+
+$("btn-indice").addEventListener("click", abrirIndice);
+$("indice-fechar").addEventListener("click", () => indice.close());
+$("indice-abrir").addEventListener("click", () => {
+  const data = $("indice-data").value;
+  if (!dataValida(data)) { avisar("Escolha uma data"); return; }
+  indice.close();
+  irPara(data);
+});
 
 // ---------- Virar a página ----------
 let virando = false;
@@ -323,6 +492,7 @@ folha.addEventListener("click", (e) => {
 
 // Setas do teclado no computador
 document.addEventListener("keydown", (e) => {
+  if (document.querySelector("dialog[open]")) return;
   if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
   const { anterior, proxima } = vizinhas();
   if (e.key === "ArrowRight") irPara(proxima);
