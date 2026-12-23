@@ -40,6 +40,8 @@ explique tudo em português simples, sem jargão.
 4. Backup (exportar/importar), funcionar offline (service worker), ícone e instalação.
    Baixar a letra escolhida para dentro do projeto (hoje vem do Google Fonts).
 
+- A cada publicação, subir o número `?v=` dos arquivos css/js no index.html (o GitHub Pages
+  deixa o celular guardar arquivos por 10 min e misturar versões).
 - `.gitignore` funciona como lista de liberação: tudo fica fora, exceto os arquivos do app
   liberados com "!". Arquivo novo do app precisa ser liberado lá.
 

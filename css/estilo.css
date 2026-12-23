@@ -181,6 +181,7 @@ body {
   cursor: text;
 }
 .dica { color: var(--tinta-suave); font-size: 0.85em; padding-left: 2rem; }
+.dica-simbolo { padding-left: 0.2rem; font-size: 0.8em; }
 
 /* Título: letra um pouco maior e sublinhada */
 .linha.tipo-titulo .texto,

@@ -112,7 +112,13 @@ function desenhar() {
   $("data-extenso").textContent = dataPorExtenso(dataAtual);
   listaEl.replaceChildren(...linhasDe(dataAtual).map(criarItem));
   dica.hidden = linhasDe(dataAtual).length > 0;
+  mostrarDicaSimbolo();
   atualizarBarra();
+}
+
+// Até a pessoa abrir o menu pela 1ª vez, mostra onde tocar para mudar o símbolo.
+function mostrarDicaSimbolo() {
+  $("dica-simbolo").hidden = !!dados.config.jaAbriuMenu || linhasDe(dataAtual).length === 0;
 }
 
 function atualizarBarra() {
@@ -275,6 +281,7 @@ function novaLinha(depoisDe, textoInicial = "") {
     salvarDados(dados);
     atualizarItem(li, linha);
     atualizarBarra();
+    mostrarDicaSimbolo();
     if (resto !== null && data === dataAtual) novaLinha(linha.id, resto);
   });
 }
@@ -288,6 +295,11 @@ let idDoMenu = null;
 
 function abrirMenu(id) {
   idDoMenu = id;
+  if (!dados.config.jaAbriuMenu) {
+    dados.config.jaAbriuMenu = true;
+    salvarDados(dados);
+    mostrarDicaSimbolo();
+  }
   preencherMenu();
   menu.showModal();
 }
