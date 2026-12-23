@@ -121,13 +121,32 @@ body {
   display: flex;
   align-items: center;
 }
-.simbolo.tarefa::before {
-  content: "";
-  width: 0.8rem;
-  height: 0.8rem;
-  border: 2px solid var(--tinta);
-  border-radius: 2px;
+.simbolo svg { width: 1.15rem; height: 1.15rem; }
+
+/* Nota adicional e ideia relacionada: recuadas, abaixo da linha anterior */
+.linha.recuada { padding-left: 1.6rem; }
+
+/* Cancelada: texto riscado. Migrada: texto mais claro. */
+.linha.tipo-cancelada .tinta { text-decoration: line-through; color: var(--tinta-suave); }
+.linha.tipo-migrada .tinta { color: var(--tinta-suave); }
+
+/* Urgente: exclamação antes do texto */
+.urgente { font-weight: 700; margin-right: 0.3em; }
+
+/* Prazo: relógio + data, pequeno, no fim da linha */
+.prazo { white-space: nowrap; font-size: 0.8em; color: var(--tinta-suave); margin-left: 0.4em; }
+.prazo svg { width: 0.85em; height: 0.85em; vertical-align: -0.08em; margin-right: 0.15em; }
+
+/* Marca-texto: um traço de cor atrás das letras, como caneta de verdade */
+.marca-rosa, .marca-amarelo, .marca-verde {
+  padding: 0 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: linear-gradient(transparent 18%, var(--cor-marca) 18%, var(--cor-marca) 88%, transparent 88%);
 }
+.marca-rosa    { --cor-marca: rgba(255, 140, 175, 0.45); }
+.marca-amarelo { --cor-marca: rgba(255, 220, 60, 0.55); }
+.marca-verde   { --cor-marca: rgba(120, 205, 130, 0.45); }
 
 .texto {
   flex: 1;
@@ -163,8 +182,7 @@ body {
 }
 .dica { color: var(--tinta-suave); font-size: 0.85em; padding-left: 2rem; }
 
-/* Título: sem símbolo de tarefa, letra um pouco maior e sublinhada */
-.simbolo.titulo::before { content: "≡"; color: var(--tinta-suave); font-size: 0.85em; }
+/* Título: letra um pouco maior e sublinhada */
 .linha.tipo-titulo .texto,
 .linha.tipo-titulo .editor {
   font-size: 1.15em;
@@ -195,7 +213,9 @@ dialog::backdrop { background: rgba(20, 30, 60, 0.35); }
   border-radius: 1rem 1rem 0 0;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
 }
+.gaveta[open] { display: flex; flex-direction: column; }
 .gaveta-conteudo {
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -235,6 +255,65 @@ dialog::backdrop { background: rgba(20, 30, 60, 0.35); }
 .opcao:disabled { opacity: 0.35; cursor: default; }
 .opcao.perigo { color: #b42318; }
 .opcoes-lado { display: flex; gap: 0.5rem; }
+
+/* ---------- Menu da linha: símbolos e marcas ---------- */
+.grade-tipos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+.tipo-botao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.1;
+  color: var(--tinta);
+  background: rgba(29, 63, 143, 0.06);
+  border: 2px solid transparent;
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.2rem;
+  cursor: pointer;
+}
+.tipo-botao svg { width: 1.4rem; height: 1.4rem; }
+.tipo-botao.escolhido { border-color: var(--tinta); background: rgba(29, 63, 143, 0.12); }
+.tipo-botao:disabled { opacity: 0.35; cursor: default; }
+.tipo-botao small { font-size: 0.65rem; color: var(--tinta-suave); }
+
+.marca-botao { display: flex; align-items: center; justify-content: center; gap: 0.4rem; text-align: center; }
+.marca-botao[aria-pressed="true"], .prazo-botao.ativo { background: var(--tinta); color: var(--papel); }
+.exclamacao { font-weight: 800; font-size: 1.2rem; line-height: 1; }
+.icone svg { width: 1.1rem; height: 1.1rem; display: block; }
+.prazo-botao { position: relative; }
+.prazo-botao input { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.opcao.limpar { flex: 0 0 3rem; text-align: center; font-size: 1.3rem; padding: 0.6rem; }
+
+.grade-marcas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.cor-botao {
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  color: var(--tinta);
+  background: rgba(29, 63, 143, 0.06);
+  border: 2px solid transparent;
+  border-radius: 0.7rem;
+  padding: 0.5rem 0.2rem;
+  cursor: pointer;
+}
+.cor-botao .amostra {
+  display: block;
+  height: 0.7rem;
+  margin: 0 auto 0.3rem;
+  width: 70%;
+  border-radius: 0.2rem;
+  background: var(--cor-marca, transparent);
+  border: 1px dashed var(--tinta-suave);
+}
+.cor-botao[class*="marca-"] .amostra { border: 0; }
+.cor-botao.marca-rosa, .cor-botao.marca-amarelo, .cor-botao.marca-verde { background: rgba(29, 63, 143, 0.06); padding: 0.5rem 0.2rem; }
+.cor-botao.escolhido { border-color: var(--tinta); }
 
 /* ---------- Índice ---------- */
 .indice-topo { display: flex; align-items: center; justify-content: space-between; font-size: 1.15rem; }

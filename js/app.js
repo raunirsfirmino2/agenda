@@ -131,17 +131,37 @@ function criarItem(linha) {
   return li;
 }
 
-// Deixa o item da lista igual à linha salva (texto, tipo).
+// Deixa o item da lista igual à linha salva (símbolo, texto e marcas).
 function atualizarItem(li, linha) {
-  li.className = "linha tipo-" + linha.tipo;
+  li.className = "linha tipo-" + linha.tipo + (RECUADOS.includes(linha.tipo) ? " recuada" : "");
   li.dataset.id = linha.id;
-  const simbolo = li.querySelector("span");
-  simbolo.className = "simbolo " + linha.tipo;
+
+  const simbolo = li.firstElementChild;
+  simbolo.className = "simbolo";
+  simbolo.innerHTML = desenhoSvg(linha.tipo);
   simbolo.setAttribute("role", "button");
   simbolo.setAttribute("aria-label", "Menu da linha");
+
   const texto = document.createElement("div");
   texto.className = "texto";
-  texto.textContent = linha.texto;
+  if (linha.urgente) {
+    const exclamacao = document.createElement("span");
+    exclamacao.className = "urgente";
+    exclamacao.textContent = "!";
+    texto.append(exclamacao);
+  }
+  const tinta = document.createElement("span");
+  tinta.className = "tinta" + (linha.marca ? " marca-" + linha.marca : "");
+  tinta.textContent = linha.texto;
+  texto.append(tinta);
+  if (linha.prazo) {
+    const prazo = document.createElement("span");
+    prazo.className = "prazo";
+    prazo.innerHTML = desenhoSvg("relogio");
+    prazo.append(dataCurta(linha.prazo));
+    texto.append(prazo);
+  }
+
   const antigo = li.querySelector(".texto, .editor");
   if (antigo) antigo.replaceWith(texto);
   else li.append(texto);
@@ -228,7 +248,8 @@ function novaLinha(depoisDe, textoInicial = "") {
   const li = document.createElement("li");
   li.className = "linha tipo-tarefa";
   const simbolo = document.createElement("span");
-  simbolo.className = "simbolo tarefa";
+  simbolo.className = "simbolo";
+  simbolo.innerHTML = desenhoSvg("tarefa");
   li.append(simbolo);
 
   const anterior = depoisDe && listaEl.querySelector(`[data-id="${depoisDe}"]`);
@@ -244,7 +265,10 @@ function novaLinha(depoisDe, textoInicial = "") {
       dica.hidden = linhasDe(dataAtual).length > 0;
       return;
     }
-    const linha = { id: novoId(), texto, tipo: "tarefa", criadaEm: new Date().toISOString() };
+    const linha = {
+      id: novoId(), texto, tipo: "tarefa", criadaEm: new Date().toISOString(),
+      prazo: null, urgente: false, marca: null,
+    };
     const linhas = garantirPagina(data).linhas;
     const i = depoisDe ? linhas.findIndex((l) => l.id === depoisDe) : -1;
     linhas.splice(i >= 0 ? i + 1 : linhas.length, 0, linha);
@@ -268,22 +292,80 @@ function abrirMenu(id) {
   menu.showModal();
 }
 
+// Monta os botões dos 9 tipos e das 4 cores uma vez só, no começo.
+for (const tipo of TIPOS) {
+  const botao = document.createElement("button");
+  botao.className = "tipo-botao";
+  botao.dataset.tipo = tipo.id;
+  botao.innerHTML = desenhoSvg(tipo.id);
+  botao.append(tipo.nome);
+  if (tipo.emBreve) {
+    botao.disabled = true;
+    const aviso = document.createElement("small");
+    aviso.textContent = "na etapa 3";
+    botao.append(aviso);
+  }
+  botao.addEventListener("click", () => mudarLinha((l) => { l.tipo = tipo.id; }));
+  $("menu-tipos").append(botao);
+}
+
+for (const marca of MARCAS) {
+  const botao = document.createElement("button");
+  botao.className = "cor-botao" + (marca.id ? " marca-" + marca.id : "");
+  botao.dataset.marca = marca.id || "";
+  botao.innerHTML = '<span class="amostra"></span>';
+  botao.append(marca.nome);
+  botao.addEventListener("click", () => mudarLinha((l) => { l.marca = marca.id; }));
+  $("menu-marcas").append(botao);
+}
+
+$("menu-relogio").innerHTML = desenhoSvg("relogio");
+
+// Muda a linha do menu, salva e redesenha só ela (o menu continua aberto).
+function mudarLinha(mudanca) {
+  const { linha } = acharLinha(idDoMenu);
+  if (!linha) return;
+  mudanca(linha);
+  salvarDados(dados);
+  const li = listaEl.querySelector(`[data-id="${linha.id}"]`);
+  if (li) atualizarItem(li, linha);
+  preencherMenu();
+}
+
 function preencherMenu() {
   const { linhas, i, linha } = acharLinha(idDoMenu);
   if (!linha) { menu.close(); return; }
   $("menu-previa").textContent = linha.texto;
-  $("menu-titulo").textContent = linha.tipo === "titulo" ? "☐  Virar tarefa" : "≡  Virar título";
+  for (const b of document.querySelectorAll(".tipo-botao")) {
+    b.classList.toggle("escolhido", b.dataset.tipo === linha.tipo);
+  }
+  for (const b of document.querySelectorAll(".cor-botao")) {
+    b.classList.toggle("escolhido", b.dataset.marca === (linha.marca || ""));
+  }
+  $("menu-urgente").setAttribute("aria-pressed", String(linha.urgente));
+  $("menu-prazo").value = linha.prazo || "";
+  $("menu-prazo-texto").textContent = linha.prazo ? "Prazo " + dataCurta(linha.prazo) : "Prazo";
+  document.querySelector(".prazo-botao").classList.toggle("ativo", !!linha.prazo);
+  $("menu-prazo-limpar").hidden = !linha.prazo;
   $("menu-subir").disabled = i === 0;
   $("menu-descer").disabled = i === linhas.length - 1;
 }
 
-$("menu-titulo").addEventListener("click", () => {
-  const { linha } = acharLinha(idDoMenu);
-  linha.tipo = linha.tipo === "titulo" ? "tarefa" : "titulo";
-  salvarDados(dados);
-  desenhar();
-  menu.close();
+$("menu-pronto").addEventListener("click", () => menu.close());
+$("menu-urgente").addEventListener("click", () => mudarLinha((l) => { l.urgente = !l.urgente; }));
+
+// Prazo: tocar no botão abre o calendário do aparelho.
+document.querySelector(".prazo-botao").addEventListener("click", (e) => {
+  e.preventDefault();
+  const campo = $("menu-prazo");
+  if (campo.showPicker) campo.showPicker();
+  else campo.focus();
 });
+$("menu-prazo").addEventListener("change", (e) => {
+  const data = e.target.value;
+  mudarLinha((l) => { l.prazo = dataValida(data) ? data : null; });
+});
+$("menu-prazo-limpar").addEventListener("click", () => mudarLinha((l) => { l.prazo = null; }));
 
 function mover(passo) {
   const { linhas, i } = acharLinha(idDoMenu);

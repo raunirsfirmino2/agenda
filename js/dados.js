@@ -3,10 +3,17 @@
 
    Formato:
    {
-     versao: 1,
+     versao: 2,
      config: { },
      paginas: {
-       "2026-12-22": { linhas: [ { id, texto, tipo, criadaEm } ] }
+       "2026-12-22": { linhas: [ {
+         id, texto, criadaEm,
+         tipo,     // tarefa, concluida, cancelada, migrada, compromisso,
+                   // nota, adicional, ideia ou titulo
+         prazo,    // data "AAAA-MM-DD" ou null
+         urgente,  // true ou false
+         marca     // marca-texto: "rosa", "amarelo", "verde" ou null
+       } ] }
      }
    }
 
@@ -15,7 +22,7 @@
    ========================================================= */
 
 const CHAVE_DADOS = "bujo-dados";
-const VERSAO_ATUAL = 1;
+const VERSAO_ATUAL = 2;
 
 function dadosVazios() {
   return { versao: VERSAO_ATUAL, config: {}, paginas: {} };
@@ -49,11 +56,15 @@ function migrarDados(d) {
       if (!linha.id) linha.id = novoId();
       if (typeof linha.texto !== "string") linha.texto = "";
       if (!linha.tipo) linha.tipo = "tarefa";
+      // Versão 2 trouxe prazo, urgente e marca-texto. Linhas antigas ganham o valor "vazio".
+      if (linha.prazo === undefined) linha.prazo = null;
+      if (linha.urgente === undefined) linha.urgente = false;
+      if (linha.marca === undefined) linha.marca = null;
     }
   }
 
   // Exemplo de passo futuro:
-  // if (d.versao < 2) { ...preencher o campo novo...; d.versao = 2; }
+  // if (d.versao < 3) { ...preencher o campo novo...; d.versao = 3; }
 
   d.versao = VERSAO_ATUAL;
   return d;

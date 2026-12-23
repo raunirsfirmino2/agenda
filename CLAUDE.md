@@ -44,7 +44,10 @@ explique tudo em português simples, sem jargão.
   liberados com "!". Arquivo novo do app precisa ser liberado lá.
 
 ## Etapa atual
-1A aprovada pelo usuário. 1B publicada, aguardando o teste do usuário.
+1A e 1B aprovadas pelo usuário. Etapa 2 publicada, aguardando o teste do usuário.
+Etapa 2: dados na versão 2 (campos prazo, urgente, marca). Símbolos em js/simbolos.js (SVG).
+Menu da linha tem 9 tipos (Migrada desabilitada até a etapa 3), Urgente, Prazo (calendário do
+aparelho) e marca-texto; o menu fica aberto e a linha muda na hora.
 App: https://raunirsfirmino2.github.io/agenda/ (repositório github.com/raunirsfirmino2/agenda,
 branch main, Pages na raiz). Letra: Patrick Hand.
 1B: botão "Índice" (lista das páginas + abrir qualquer data); tocar no símbolo abre o menu da
