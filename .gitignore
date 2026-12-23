@@ -1,0 +1,13 @@
+# Regra de segurança: TUDO fica fora do GitHub (que é público),
+# exceto os arquivos do app liberados abaixo com "!".
+# Assim fotos, backups e anotações nunca sobem por engano.
+*
+
+!.gitignore
+!index.html
+!CLAUDE.md
+!servidor.ps1
+!css/
+!css/*.css
+!js/
+!js/*.js

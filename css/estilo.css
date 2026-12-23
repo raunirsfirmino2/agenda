@@ -1,0 +1,182 @@
+/* =========================================================
+   Aparência da agenda: papel creme, pautas suaves, tinta azul
+   ========================================================= */
+
+:root {
+  --papel: #f8f2e2;        /* cor do papel */
+  --pauta: rgba(70, 110, 170, 0.20); /* cor das linhas da pauta */
+  --tinta: #1d3f8f;        /* tinta azul */
+  --tinta-suave: rgba(29, 63, 143, 0.45);
+  --linha: 2.4rem;         /* altura de cada linha da pauta */
+  --margem: 1rem;          /* espaço nas laterais */
+}
+
+/* Letra 1 e letra 2 (o botão "Aa" troca entre elas) */
+body[data-letra="patrick"] { --letra: "Patrick Hand", cursive; --tamanho: 1.45rem; --peso-titulo: 400; }
+body[data-letra="kalam"]   { --letra: "Kalam", cursive;        --tamanho: 1.3rem;  --peso-titulo: 700; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;           /* altura real da tela do celular */
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+}
+
+/* ---------- Barra de cima ---------- */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem var(--margem);
+  padding-top: max(0.4rem, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--pauta);
+}
+.espaco { flex: 1; }
+
+.botao {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--tinta);
+  background: transparent;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+.botao.discreto { border-color: transparent; color: var(--tinta-suave); padding: 0.35rem 0.4rem; }
+.botao:active { background: rgba(29, 63, 143, 0.08); }
+
+.selo {
+  font-size: 0.75rem;
+  background: #fde68a;
+  color: #6b4e00;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+/* ---------- A folha ---------- */
+#folha {
+  flex: 1;
+  overflow-y: auto;          /* página longa rola para baixo */
+  overflow-x: hidden;
+  touch-action: pan-y;       /* o navegador cuida da rolagem; nós cuidamos do deslizar */
+  overscroll-behavior: contain;
+}
+
+#pagina {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0 var(--margem) var(--linha);
+  font-family: var(--letra);
+  font-size: var(--tamanho);
+  line-height: var(--linha);
+  user-select: none;
+  -webkit-user-select: none;
+  /* As pautas: uma linha fina a cada "--linha" de altura */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--linha) - 1px),
+    var(--pauta) calc(var(--linha) - 1px),
+    var(--pauta) var(--linha)
+  );
+  will-change: transform;
+}
+
+/* Data no topo: ocupa exatamente 2 linhas da pauta */
+.cabecalho {
+  height: calc(var(--linha) * 2);
+  background: var(--papel);
+  border-bottom: 2px solid var(--tinta-suave);
+  margin: 0 calc(var(--margem) * -1);
+  padding: 0 var(--margem);
+}
+.dia-semana { height: var(--linha); font-size: 0.85em; color: var(--tinta-suave); padding-top: 0.3rem; }
+.data-extenso { height: var(--linha); font-size: 1.25em; font-weight: var(--peso-titulo); line-height: calc(var(--linha) * 0.9); }
+
+/* ---------- Linhas escritas ---------- */
+.linhas { list-style: none; margin: 0; padding: 0; }
+
+.linha {
+  display: flex;
+  align-items: flex-start;
+  min-height: var(--linha);
+  cursor: text;
+}
+
+/* Símbolo da linha (por enquanto só "tarefa": quadrado vazio) */
+.simbolo {
+  flex: 0 0 1.8rem;
+  height: var(--linha);
+  display: flex;
+  align-items: center;
+}
+.simbolo.tarefa::before {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--tinta);
+  border-radius: 2px;
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Caixa de escrever: igual ao texto, para parecer que se escreve no papel */
+.editor {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  font: inherit;
+  line-height: var(--linha);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Área das linhas vazias: tocar nela começa uma linha nova */
+.vazias {
+  flex: 1;
+  min-height: calc(var(--linha) * 6);
+  cursor: text;
+}
+.dica { color: var(--tinta-suave); font-size: 0.85em; padding-left: 1.8rem; }
+
+/* ---------- Mensagem rápida ---------- */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  transform: translate(-50%, 1rem);
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.aviso.visivel { opacity: 1; transform: translate(-50%, 0); }

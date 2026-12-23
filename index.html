@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- Faz a página caber na tela do celular, sem zoom automático -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f2e2">
+  <title>Agenda</title>
+
+  <!-- Letras manuscritas (por enquanto vêm da internet; na etapa 4 ficam dentro do app) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&display=swap">
+
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body data-letra="patrick">
+
+  <!-- Barra de cima: poucos botões -->
+  <header class="barra">
+    <button id="btn-letra" class="botao" title="Trocar a letra">Aa</button>
+    <span id="selo-teste" class="selo" hidden></span>
+    <span class="espaco"></span>
+    <button id="btn-anterior" class="botao discreto" hidden></button>
+    <button id="btn-proxima" class="botao discreto" hidden></button>
+    <button id="btn-hoje" class="botao" hidden>Hoje</button>
+  </header>
+
+  <!-- A folha: rola para baixo e desliza para os lados -->
+  <main id="folha">
+    <article id="pagina">
+      <div class="cabecalho">
+        <div id="dia-semana" class="dia-semana"></div>
+        <div id="data-extenso" class="data-extenso"></div>
+      </div>
+      <ol id="linhas" class="linhas"></ol>
+      <div id="vazias" class="vazias">
+        <div id="dica" class="dica">Toque numa linha para escrever</div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Mensagem rápida que aparece e some -->
+  <div id="aviso" class="aviso" role="status"></div>
+
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
