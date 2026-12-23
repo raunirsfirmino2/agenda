@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
 
   <!-- O "?v=" muda a cada versão publicada, para o celular não usar arquivos antigos guardados -->
-  <link rel="stylesheet" href="css/estilo.css?v=2.1">
+  <link rel="stylesheet" href="css/estilo.css?v=3.0">
 </head>
 <body>
 
@@ -89,6 +89,36 @@
     </form>
   </dialog>
 
+  <!-- Migrar: pergunta a nova data -->
+  <dialog id="migracao" class="caixa">
+    <div class="caixa-conteudo">
+      <p class="confirmacao-texto">Migrar para qual dia?</p>
+      <p id="migracao-previa" class="previa"></p>
+      <div class="opcoes-lado">
+        <button id="migracao-hoje" class="opcao centro">Hoje</button>
+        <button id="migracao-amanha" class="opcao centro">Amanhã</button>
+      </div>
+      <input id="migracao-data" type="date" class="campo-data" aria-label="Nova data">
+      <div class="opcoes-lado">
+        <button id="migracao-cancelar" class="opcao centro">Cancelar</button>
+        <button id="migracao-ok" class="opcao centro forte">Migrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Revisão das tarefas esquecidas (1ª abertura de cada dia) -->
+  <dialog id="revisao" class="caixa">
+    <div class="caixa-conteudo">
+      <p class="confirmacao-texto">Tarefas esquecidas</p>
+      <p id="revisao-contagem" class="contagem"></p>
+      <ul id="revisao-tarefa" class="linhas revisao-tarefa"></ul>
+      <button id="revisao-migrar" class="opcao forte">→ Migrar para hoje</button>
+      <button id="revisao-cancelar" class="opcao">Cancelar a tarefa</button>
+      <button id="revisao-deixar" class="opcao">Deixar onde está</button>
+      <button id="revisao-depois" class="botao discreto">Revisar depois</button>
+    </div>
+  </dialog>
+
   <!-- Índice: lista das páginas escritas e abrir outra data -->
   <dialog id="indice" class="gaveta">
     <div class="gaveta-conteudo">
@@ -110,8 +140,8 @@
   <!-- Mensagem rápida que aparece e some -->
   <div id="aviso" class="aviso" role="status"></div>
 
-  <script src="js/dados.js?v=2.1"></script>
-  <script src="js/simbolos.js?v=2.1"></script>
-  <script src="js/app.js?v=2.1"></script>
+  <script src="js/dados.js?v=3.0"></script>
+  <script src="js/simbolos.js?v=3.0"></script>
+  <script src="js/app.js?v=3.0"></script>
 </body>
 </html>

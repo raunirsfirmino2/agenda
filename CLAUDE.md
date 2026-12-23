@@ -46,7 +46,10 @@ explique tudo em português simples, sem jargão.
   liberados com "!". Arquivo novo do app precisa ser liberado lá.
 
 ## Etapa atual
-1A e 1B aprovadas pelo usuário. Etapa 2 publicada, aguardando o teste do usuário.
+1A, 1B e 2 aprovadas pelo usuário. Etapa 3 publicada, aguardando o teste do usuário.
+Etapa 3: dados na versão 3 (campos migradaPara, veioDe; config.ultimaRevisao). "Migrar" no menu
+(só para tarefa) abre #migracao e chama migrarLinha(). Revisão de tarefas esquecidas (#revisao)
+abre na 1ª abertura do dia; "Revisar depois" não marca o dia (pergunta de novo ao reabrir).
 Etapa 2: dados na versão 2 (campos prazo, urgente, marca). Símbolos em js/simbolos.js (SVG).
 Menu da linha tem 9 tipos (Migrada desabilitada até a etapa 3), Urgente, Prazo (calendário do
 aparelho) e marca-texto; o menu fica aberto e a linha muda na hora.

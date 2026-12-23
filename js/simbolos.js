@@ -23,7 +23,7 @@ const TIPOS = [
   { id: "tarefa", nome: "Tarefa" },
   { id: "concluida", nome: "Concluída" },
   { id: "cancelada", nome: "Cancelada" },
-  { id: "migrada", nome: "Migrada", emBreve: true }, // a migração chega na etapa 3
+  { id: "migrada", nome: "Migrar" }, // pergunta a nova data e copia a tarefa
   { id: "compromisso", nome: "Compromisso" },
   { id: "nota", nome: "Nota" },
   { id: "adicional", nome: "Nota adicional" },

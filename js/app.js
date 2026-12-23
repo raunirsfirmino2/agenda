@@ -44,6 +44,12 @@ function dataDoIndice(t) {
   return `${semana} · ${dataCurta(t)} ${t.slice(0, 4)}`;
 }
 
+function somarDias(t, dias) {
+  const d = paraData(t);
+  d.setDate(d.getDate() + dias);
+  return paraTexto(d);
+}
+
 function dataValida(t) {
   return /^\d{4}-\d{2}-\d{2}$/.test(t || "") && !isNaN(paraData(t)) && paraTexto(paraData(t)) === t;
 }
@@ -167,6 +173,16 @@ function atualizarItem(li, linha) {
     prazo.append(dataCurta(linha.prazo));
     texto.append(prazo);
   }
+  // Migração: a original mostra para onde foi; a cópia mostra de onde veio.
+  const notaMigracao = linha.tipo === "migrada" && linha.migradaPara
+    ? "→ " + dataCurta(linha.migradaPara)
+    : linha.veioDe ? "veio de " + dataCurta(linha.veioDe) : "";
+  if (notaMigracao) {
+    const nota = document.createElement("span");
+    nota.className = "nota-migracao";
+    nota.textContent = notaMigracao;
+    texto.append(nota);
+  }
 
   const antigo = li.querySelector(".texto, .editor");
   if (antigo) antigo.replaceWith(texto);
@@ -273,7 +289,7 @@ function novaLinha(depoisDe, textoInicial = "") {
     }
     const linha = {
       id: novoId(), texto, tipo: "tarefa", criadaEm: new Date().toISOString(),
-      prazo: null, urgente: false, marca: null,
+      prazo: null, urgente: false, marca: null, migradaPara: null, veioDe: null,
     };
     const linhas = garantirPagina(data).linhas;
     const i = depoisDe ? linhas.findIndex((l) => l.id === depoisDe) : -1;
@@ -311,13 +327,10 @@ for (const tipo of TIPOS) {
   botao.dataset.tipo = tipo.id;
   botao.innerHTML = desenhoSvg(tipo.id);
   botao.append(tipo.nome);
-  if (tipo.emBreve) {
-    botao.disabled = true;
-    const aviso = document.createElement("small");
-    aviso.textContent = "na etapa 3";
-    botao.append(aviso);
-  }
-  botao.addEventListener("click", () => mudarLinha((l) => { l.tipo = tipo.id; }));
+  botao.addEventListener("click", () => {
+    if (tipo.id === "migrada") { abrirMigracao(idDoMenu); return; }
+    mudarLinha((l) => { l.tipo = tipo.id; l.migradaPara = null; });
+  });
   $("menu-tipos").append(botao);
 }
 
@@ -351,6 +364,8 @@ function preencherMenu() {
   for (const b of document.querySelectorAll(".tipo-botao")) {
     b.classList.toggle("escolhido", b.dataset.tipo === linha.tipo);
   }
+  // Só tarefas abertas podem ser migradas.
+  document.querySelector('.tipo-botao[data-tipo="migrada"]').disabled = linha.tipo !== "tarefa";
   for (const b of document.querySelectorAll(".cor-botao")) {
     b.classList.toggle("escolhido", b.dataset.marca === (linha.marca || ""));
   }
@@ -418,6 +433,126 @@ for (const gaveta of document.querySelectorAll(".gaveta")) {
     if (e.target === gaveta) gaveta.close();
   });
 }
+
+// ---------- Migrar ----------
+
+// Copia a tarefa para outra data. A original fica com a seta e "→ data";
+// a cópia nasce como tarefa aberta, com "veio de …".
+function migrarLinha(dataOrigem, id, destino) {
+  const linha = linhasDe(dataOrigem).find((l) => l.id === id);
+  if (!linha || linha.tipo !== "tarefa" || !dataValida(destino) || destino === dataOrigem) return false;
+  garantirPagina(destino).linhas.push({
+    id: novoId(),
+    texto: linha.texto,
+    tipo: "tarefa",
+    criadaEm: new Date().toISOString(),
+    prazo: linha.prazo,
+    urgente: linha.urgente,
+    marca: linha.marca,
+    migradaPara: null,
+    veioDe: dataOrigem,
+  });
+  linha.tipo = "migrada";
+  linha.migradaPara = destino;
+  salvarDados(dados);
+  return true;
+}
+
+const migracao = $("migracao");
+let migrandoId = null;
+
+function abrirMigracao(id) {
+  const { linha } = acharLinha(id);
+  if (!linha || linha.tipo !== "tarefa") return;
+  migrandoId = id;
+  menu.close();
+  $("migracao-previa").textContent = linha.texto;
+  // Sugestão: o dia seguinte ao da página (mas nunca antes de hoje)
+  const sugestao = dataAtual < HOJE ? HOJE : somarDias(dataAtual, 1);
+  $("migracao-data").value = sugestao;
+  $("migracao-hoje").hidden = dataAtual === HOJE;
+  $("migracao-amanha").hidden = dataAtual === somarDias(HOJE, 1);
+  migracao.showModal();
+}
+
+$("migracao-hoje").addEventListener("click", () => { $("migracao-data").value = HOJE; });
+$("migracao-amanha").addEventListener("click", () => { $("migracao-data").value = somarDias(HOJE, 1); });
+$("migracao-cancelar").addEventListener("click", () => migracao.close());
+$("migracao-ok").addEventListener("click", () => {
+  const destino = $("migracao-data").value;
+  if (!dataValida(destino)) { avisar("Escolha uma data"); return; }
+  if (destino === dataAtual) { avisar("Escolha outro dia"); return; }
+  if (migrarLinha(dataAtual, migrandoId, destino)) {
+    migracao.close();
+    desenhar();
+    avisar("Migrada para " + dataCurta(destino));
+  }
+});
+
+// ---------- Tarefas esquecidas ----------
+// Na 1ª abertura de cada dia, mostra as tarefas abertas de páginas anteriores, uma a uma.
+const revisao = $("revisao");
+let filaRevisao = [];
+let posicaoRevisao = 0;
+
+function tarefasEsquecidas() {
+  return paginasEscritas()
+    .filter((data) => data < HOJE)
+    .flatMap((data) => linhasDe(data).filter((l) => l.tipo === "tarefa").map((l) => ({ data, id: l.id })));
+}
+
+function iniciarRevisao() {
+  if (dados.config.ultimaRevisao === HOJE) return;
+  filaRevisao = tarefasEsquecidas();
+  posicaoRevisao = 0;
+  if (filaRevisao.length === 0) { terminarRevisao(); return; }
+  mostrarTarefaRevisao();
+  revisao.showModal();
+}
+
+function itemDaRevisao() {
+  const item = filaRevisao[posicaoRevisao];
+  return { ...item, linha: linhasDe(item.data).find((l) => l.id === item.id) };
+}
+
+function mostrarTarefaRevisao() {
+  const { data, linha } = itemDaRevisao();
+  $("revisao-contagem").textContent =
+    `${posicaoRevisao + 1} de ${filaRevisao.length} · da página de ${dataDoIndice(data)}`;
+  $("revisao-tarefa").replaceChildren(criarItem(linha));
+}
+
+function proximaRevisao() {
+  posicaoRevisao++;
+  if (posicaoRevisao >= filaRevisao.length) {
+    terminarRevisao();
+    revisao.close();
+    avisar("Revisão concluída");
+  } else {
+    mostrarTarefaRevisao();
+  }
+}
+
+function terminarRevisao() {
+  dados.config.ultimaRevisao = HOJE; // só pergunta de novo amanhã
+  salvarDados(dados);
+}
+
+$("revisao-migrar").addEventListener("click", () => {
+  const { data, id } = itemDaRevisao();
+  migrarLinha(data, id, HOJE);
+  proximaRevisao();
+});
+$("revisao-cancelar").addEventListener("click", () => {
+  const { linha } = itemDaRevisao();
+  linha.tipo = "cancelada";
+  salvarDados(dados);
+  proximaRevisao();
+});
+$("revisao-deixar").addEventListener("click", proximaRevisao);
+// "Revisar depois": fecha sem marcar o dia; pergunta de novo na próxima vez que abrir o app.
+$("revisao-depois").addEventListener("click", () => revisao.close());
+revisao.addEventListener("close", desenhar);
 
 // ---------- Confirmação ----------
 // Mostra a pergunta e responde "true" se a pessoa tocar em "Excluir".
@@ -615,6 +750,7 @@ document.addEventListener("visibilitychange", () => {
     HOJE = agora;
     dataAtual = HOJE;
     desenhar();
+    iniciarRevisao();
   }
 });
 
@@ -625,3 +761,4 @@ if (MODO_TESTE) {
   selo.textContent = "teste: hoje = " + dataCurta(HOJE);
 }
 desenhar();
+iniciarRevisao();

@@ -316,6 +316,32 @@ dialog::backdrop { background: rgba(20, 30, 60, 0.35); }
 .cor-botao.marca-rosa, .cor-botao.marca-amarelo, .cor-botao.marca-verde { background: rgba(29, 63, 143, 0.06); padding: 0.5rem 0.2rem; }
 .cor-botao.escolhido { border-color: var(--tinta); }
 
+/* ---------- Migração e revisão ---------- */
+.nota-migracao { white-space: nowrap; font-size: 0.75em; color: var(--tinta-suave); margin-left: 0.5em; }
+.caixa-conteudo { display: flex; flex-direction: column; gap: 0.5rem; }
+.opcao.centro { text-align: center; }
+.opcao.forte { background: var(--tinta); color: var(--papel); }
+.opcao.forte:active { background: #15307a; }
+.campo-data {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--tinta);
+  background: transparent;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 0.7rem;
+  padding: 0.6rem;
+}
+.contagem { margin: 0; font-size: 0.85rem; color: var(--tinta-suave); }
+.revisao-tarefa {
+  font-family: var(--letra);
+  font-size: var(--tamanho);
+  line-height: var(--linha);
+  border-top: 1px solid var(--pauta);
+  border-bottom: 1px solid var(--pauta);
+  margin: 0.2rem 0 0.4rem;
+}
+.revisao-tarefa .linha { cursor: default; }
+
 /* ---------- Índice ---------- */
 .indice-topo { display: flex; align-items: center; justify-content: space-between; font-size: 1.15rem; }
 .ir-para-data { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.95rem; }

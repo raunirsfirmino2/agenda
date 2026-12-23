@@ -3,8 +3,9 @@
 
    Formato:
    {
-     versao: 2,
-     config: { },
+     versao: 3,
+     config: { jaAbriuMenu, ultimaRevisao },   // ultimaRevisao = dia da última revisão
+                                               // de tarefas esquecidas
      paginas: {
        "2026-12-22": { linhas: [ {
          id, texto, criadaEm,
@@ -12,7 +13,9 @@
                    // nota, adicional, ideia ou titulo
          prazo,    // data "AAAA-MM-DD" ou null
          urgente,  // true ou false
-         marca     // marca-texto: "rosa", "amarelo", "verde" ou null
+         marca,    // marca-texto: "rosa", "amarelo", "verde" ou null
+         migradaPara, // (só na migrada) data para onde foi copiada, ou null
+         veioDe    // (só na cópia) data de onde a tarefa veio, ou null
        } ] }
      }
    }
@@ -22,7 +25,7 @@
    ========================================================= */
 
 const CHAVE_DADOS = "bujo-dados";
-const VERSAO_ATUAL = 2;
+const VERSAO_ATUAL = 3;
 
 function dadosVazios() {
   return { versao: VERSAO_ATUAL, config: {}, paginas: {} };
@@ -60,11 +63,14 @@ function migrarDados(d) {
       if (linha.prazo === undefined) linha.prazo = null;
       if (linha.urgente === undefined) linha.urgente = false;
       if (linha.marca === undefined) linha.marca = null;
+      // Versão 3 trouxe a migração.
+      if (linha.migradaPara === undefined) linha.migradaPara = null;
+      if (linha.veioDe === undefined) linha.veioDe = null;
     }
   }
 
   // Exemplo de passo futuro:
-  // if (d.versao < 3) { ...preencher o campo novo...; d.versao = 3; }
+  // if (d.versao < 4) { ...preencher o campo novo...; d.versao = 4; }
 
   d.versao = VERSAO_ATUAL;
   return d;
